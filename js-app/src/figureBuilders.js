@@ -1,4 +1,4 @@
-import { normalizeArray, normalizeValue, normMax, frameUrl, fmtTs } from './dataUtils.js';
+import { normalizeArray, normalizeValue, normMax, globalRawMax, frameUrl, fmtTs } from './dataUtils.js';
 
 // All colours and labels come from appData.meta — nothing is hardcoded here.
 
@@ -14,14 +14,16 @@ export function buildDistFig(appData, clipName, scaleType, cond1, cond2) {
   for (const c of active) {
     dists[c] = normalizeArray(cd.distributions[c], scaleType, cd.norm_params[c]);
   }
-  const maxY = Math.max(...active.map(c => Math.max(...dists[c])));
+  const maxY = scaleType === 'raw' ? globalRawMax(appData, active)
+                                   : Math.max(...active.map(c => Math.max(...dists[c])));
 
   const traces = active.map(c => ({
     x: timeS, y: dists[c], name: meta.labels[c],
     type: 'scatter', mode: 'lines', fill: 'tozeroy',
     fillcolor: meta.fill_colors[c],
     line: { color: meta.colors[c], width: 2 },
-    hovertemplate: `%{x:.2f}s<extra>${meta.labels[c]}</extra>`,
+    hovertemplate: scaleType === 'raw' ? `%{x:.2f}s · %{y:.3e}<extra>${meta.labels[c]}</extra>`
+                                       : `%{x:.2f}s<extra>${meta.labels[c]}</extra>`,
   }));
 
   const shapes = [];
@@ -53,7 +55,8 @@ export function buildDistFig(appData, clipName, scaleType, cond1, cond2) {
       ticks: 'outside', ticklen: 4, tickcolor: '#ccc',
     },
     yaxis: {
-      title: { text: 'Density', font: { size: 12, color: '#555' } },
+      title: { text: scaleType === 'raw' ? 'Density (unscaled, same axis for all clips)' : 'Density', font: { size: 12, color: '#555' } },
+      ...(scaleType === 'raw' ? { range: [0, maxY * 1.05], exponentformat: 'e' } : {}),
       showgrid: true, gridcolor: 'rgba(0,0,0,0.05)', gridwidth: 1,
       linecolor: '#d0d0d0', linewidth: 1.5, showline: true,
       zeroline: false, tickfont: { size: 10, color: '#666' },
@@ -77,7 +80,7 @@ export function buildDistFig(appData, clipName, scaleType, cond1, cond2) {
 export function buildScatterFig(appData, clipName, cond1, cond2, scaleType) {
   const { meta }   = appData;
   const clips      = appData.clips;
-  const label      = scaleType === 'norm' ? 'distribution' : 'z-score';
+  const label      = scaleType === 'norm' ? 'distribution' : scaleType === 'raw' ? 'raw density' : 'z-score';
   const traces     = [];
 
   for (const [i, cn] of clips.entries()) {
@@ -106,7 +109,7 @@ export function buildScatterFig(appData, clipName, cond1, cond2, scaleType) {
           opacity: isSelected ? 0.85 : 0.25,
           line: { width: isSelected ? 2 : 0, color: 'black' },
         },
-        hovertemplate: `${meta.labels[cond]}<br>sum=%{x:.4f}<br>diff=%{y:.4f}<extra></extra>`,
+        hovertemplate: `${meta.labels[cond]}<br>sum=%{x:.4g}<br>diff=%{y:.4g}<extra></extra>`,
       });
     }
   }

@@ -1,5 +1,6 @@
 
 export function normalizeArray(arr, scaleType, params) {
+  if (scaleType === 'raw') return arr;
   if (scaleType === 'zscore') {
     const { mean, std } = params;
     if (std === 0) return arr.map(() => 0);
@@ -11,6 +12,7 @@ export function normalizeArray(arr, scaleType, params) {
 }
 
 export function normalizeValue(v, scaleType, params) {
+  if (scaleType === 'raw') return v;
   if (scaleType === 'zscore') {
     const { mean, std } = params;
     return std > 0 ? (v - mean) / std : 0;
@@ -21,7 +23,28 @@ export function normalizeValue(v, scaleType, params) {
 // Max of the normalised distribution — used for axis/shape bounds
 export function normMax(scaleType, params) {
   if (scaleType === 'norm') return 1.0;
+  if (scaleType === 'raw') return params.max;
   return params.std > 0 ? (params.max - params.mean) / params.std : 0;
+}
+
+// Largest raw density of the given conditions across all clips. With 'raw' scaling the y-axis is fixed to this,
+// so level differences between clips stay visible and adjacent clips meet at the same value.
+const _rawMaxCache = new WeakMap();
+export function globalRawMax(appData, conds) {
+  let byKey = _rawMaxCache.get(appData);
+  if (!byKey) { byKey = {}; _rawMaxCache.set(appData, byKey); }
+  const key = conds.join('|');
+  if (byKey[key] === undefined) {
+    let m = 0;
+    for (const cn of appData.clips) {
+      for (const c of conds) {
+        const arr = appData.data[cn].distributions[c] || [];
+        for (const v of arr) if (v > m) m = v;
+      }
+    }
+    byKey[key] = m;
+  }
+  return byKey[key];
 }
 
 export function frameUrl(clipName, peakIndex, numFrames, timeOffset, pdfLen, imageBase) {

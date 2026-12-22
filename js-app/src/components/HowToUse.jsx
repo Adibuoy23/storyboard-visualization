@@ -36,7 +36,7 @@ const SECTIONS = [
           <li>Hover anywhere on the curves to see the corresponding video frame in a tooltip and seek the video to that moment.</li>
           <li>Clicking and dragging within the plot creates a temporary box. Once you release the mouse, the chart automatically updates its axis ranges to "zoom in" on that specific area</li>
           <li>The two conditions displayed (A and B) can be changed using the radio selectors in the Scatter plot panel.</li>
-          <li>Use <strong>Max → 1</strong> scaling to compare shapes across conditions; use <strong>Z-score</strong> to compare relative magnitudes.</li>
+          <li>Use <strong>Max → 1</strong> scaling to compare shapes across conditions; use <strong>Z-score</strong> to compare relative magnitudes; use <strong>None (raw)</strong> to see the unscaled densities on one y-axis shared by all clips, so levels can be compared across clips.</li>
           <li><strong>Click a legend item</strong> to hide that trace; <strong>double-click</strong> to show it again.</li>
         </ul>
       </div>

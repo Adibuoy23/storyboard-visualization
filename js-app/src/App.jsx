@@ -99,7 +99,7 @@ export default function App() {
         <RadioGroup
           label="Scaling"
           name="scale"
-          options={[{ label: 'Max → 1', value: 'norm' }, { label: 'Z-score', value: 'zscore' }]}
+          options={[{ label: 'Max → 1', value: 'norm' }, { label: 'Z-score', value: 'zscore' }, { label: 'None (raw)', value: 'raw' }]}
           value={scaleType}
           onChange={setScaleType}
         />
